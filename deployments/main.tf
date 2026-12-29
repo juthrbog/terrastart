@@ -10,9 +10,11 @@ module "main" {
   config        = local.config.config
 
   # Metadata variables
-  env     = local.config.env
-  owner   = local.config.owner
-  service = local.config.service
+  env         = local.config.env
+  environment = local.environment
+  managed_by  = local.config.managed_by
+  owner       = local.config.owner
+  service     = local.config.service
 
   # Pass in any additional variables below.
   # These must be defined in terraform/variables.tf

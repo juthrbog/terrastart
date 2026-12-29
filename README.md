@@ -67,6 +67,39 @@ A deployment is one config file in `deployments/configs/`. The file name
 without `.yaml` is the deployment name. CI uses the deployment name as the
 workspace name.
 
+### Tags
+
+The AWS provider puts these tags on every resource that it can tag. See
+[`deployments/providers.tf`](./deployments/providers.tf).
+
+| Tag | Required | Value |
+| --- | --- | --- |
+| `environment` | Yes | `dev`, `stage` or `prod`. It comes from `env`: `develop` gives `dev` |
+| `managed_by` | Yes | The short name of the repository, not a URL |
+| `iac` | No | `tf` |
+| `Name` | No | `<name>-<deployment_id>`. A resource can set its own |
+| `region` | No | `aws.region` |
+| `workspace` | No | The deployment name |
+| `deployment_id` | No | `deployment_id` |
+| `owner` | No | `owner` |
+
+"Required" means that an AWS policy can reject a resource without the tag. A
+wrong `environment` or `managed_by` value stops the plan.
+
+If a deployment in a lower tier has shared resources that production uses,
+set `environment: prod` in its config. The tier and the deployment name do
+not change.
+
+To add more tags, use the optional `tags` map in the config. `service` is in
+the config for names inside modules, but it is not a tag.
+
+Default tags do not reach every resource. For example, an instance that an
+Auto Scaling group starts gets its tags from the group or the launch
+template. Set the tags there too.
+
+If your AWS policies do not allow the value `stage`, do not add a `stage`
+deployment before you add the value to the policies.
+
 ## CI Platform
 
 This template has a pipeline for GitLab CI and a pipeline for GitHub Actions.
@@ -553,6 +586,8 @@ files. Change all of these places together:
 | [`.ci/configs/`](./.ci/configs/) (GitLab) | The `stage:` of each job, and the stage names in the commented examples |
 | [`.github/workflows/terraform.yml`](./.github/workflows/terraform.yml) (GitHub) | The setup job outputs (one per tier), the `plan-<tier>`, `apply-<tier>`, `destroy-plan-<tier>` and `destroy-<tier>` jobs, the `needs:` chains, the `environment:` names and the header comment |
 | [`deployments/configs/default.yaml`](./deployments/configs/default.yaml) | The `env` line |
+| [`deployments/providers.tf`](./deployments/providers.tf) | `environment_by_tier`, which gives the `environment` tag of each tier |
+| [`terraform/variables.tf`](./terraform/variables.tf) | The checks of `environment` |
 | [`Taskfile.yml`](./Taskfile.yml) | The GitHub Environments in the next-steps text of `ci:use-github` |
 | This README | This section, [Order of jobs](#order-of-jobs), the `sub` table in [GitHub OIDC](#github-oidc) and [GitHub Environments](#github-environments) |
 

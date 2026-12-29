@@ -12,6 +12,10 @@ name: <string>
 # description: <string>
 # The tier. To use other tiers, see "Change the tiers" in README.md.
 env: <develop|stage|prod>
+# (Optional) The `environment` tag: dev, stage or prod. Leave it out, and the
+# tag comes from env (develop gives dev). Set it to prod only for a shared
+# resource in a lower tier that production also uses.
+# environment: prod
 # Generate the ID with `task gen-deploy-id` and keep the quotes. Without
 # quotes, YAML reads an ID such as 12345678 or 1234e567 as a number, and
 # OpenTofu changes it. tf.sh stops with an error for an unquoted
@@ -19,7 +23,12 @@ env: <develop|stage|prod>
 deployment_id: "<id>"
 service: <varies>
 owner: <team-or-group-name>
-managed_by: <repository URL>
+# The short name of this repository, for example my-repo. Not a URL.
+managed_by: <repo-name>
+# (Optional) More tags for every resource. They cannot replace a standard
+# tag. See "Tags" in README.md.
+# tags:
+#   component: platform
 
 aws:
   region: <aws-region, e.g. us-east-1>
